@@ -172,6 +172,14 @@ input.in:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 5px color-
 .track i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--brass),var(--marigold));transition:width 1s cubic-bezier(.2,.8,.2,1)}
 .res li.zero .ct{color:var(--mist)}
 .toast{color:var(--gold);font-size:.92rem;min-height:1.4em}
+.chip{color:#9ad86a;border-color:color-mix(in srgb,#9ad86a 50%,transparent)}
+.chip.demo{color:var(--mist);border-color:color-mix(in srgb,var(--mist) 45%,transparent)}
+.warn{margin:0 0 14px;padding:12px 16px;border-radius:14px;background:color-mix(in srgb,var(--rose) 18%,transparent);border:1.5px solid var(--rose);font-weight:600}
+.rh{font-size:1.3rem;margin:26px 0 10px}
+.recent{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:6px}
+.recent li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:8px 14px;border-radius:12px;background:color-mix(in srgb,var(--ink) 85%,transparent)}
+.recent b{color:var(--gold)}.recent span{color:var(--mist);font-size:.9rem}
+.note a{color:var(--gold)}
 
 @media(max-width:600px){
   .hero{grid-template-columns:minmax(0,1fr);text-align:center;justify-items:center}
@@ -191,7 +199,7 @@ input.in:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 5px color-
 
 <div class="wrap">
   <div class="top">
-    <span class="chip" id="modeChip" hidden>പ്രിവ്യൂ: വോട്ടുകൾ ഈ ഉപകരണത്തിൽ മാത്രം</span>
+    <span class="chip" id="modeChip">● ലൈവ്: എല്ലാ വോട്ടുകളും ഒരിടത്ത് സേവ് ആകുന്നു</span>
     <span></span>
     <button class="ghost" id="adminBtn">🔒 അഡ്മിൻ</button>
   </div>
@@ -325,7 +333,11 @@ input.in:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 5px color-
       <button class="ghost" id="adReset" hidden>പ്രിവ്യൂ വോട്ടുകൾ മായ്ക്കുക</button>
     </div>
     <div class="toast" id="adToast" aria-live="polite"></div>
+    <div class="warn" id="adWarn" hidden>⚠ ഇത് പ്രിവ്യൂ പേജ് ആണ്. ഇവിടെ ഈ ഫോണിൽ ചെയ്ത വോട്ടുകൾ മാത്രമേ കാണൂ. എല്ലാ ഫോണുകളിലെയും വോട്ടുകൾ ഒരുമിച്ച് കാണാൻ Google Apps Script-ൽ deploy ചെയ്ത ലിങ്ക് (…/exec) ഉപയോഗിക്കുക.</div>
     <ol class="res" id="res"></ol>
+    <h2 class="rh" id="recentH" hidden>അവസാനം വന്ന വോട്ടുകൾ</h2>
+    <ul class="recent" id="recent"></ul>
+    <p class="note" id="sheetLink" hidden></p>
   </div>
 </div>
 
@@ -337,6 +349,8 @@ const NAMES = ["AURA 2K27","അയൽപക്കം ഫെസ്റ്റ്","
 "ധമാക്ക 2027","ആർദ്രം 2027","Sneha Santhram 2027","ഹൃദയപൂർവ്വം 2K27","സ്നേഹദീപം 2K27","സഹൃദയ","Aurora 2K27 (ഓറോറ)","രസധാര 2K27","സർഗം 2K27","തില്ലാന",
 "Euphoria 2K27","Vibe 2K27","Fest Fiesta","Celebra 2K27","അരങ്ങ് 2K27","ഉത്സവ് 2K27","മന്ദാരം","റിഥം 2K27"];
 const DEMO_PASS = "757575";
+// വോട്ടുകൾ സേവ് ആകുന്ന Google Apps Script ലിങ്ക്
+const API_URL = "https://script.google.com/macros/s/AKfycbzWzdR-OuRq2Bcp2M1Yv8xQTQe38cEhonSuRLgReCaDSQ5fh2bQ8dW3EdCnmchQDnmugg/exec";
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -367,9 +381,15 @@ const demo = {
 };
 function call(fn, arg){
   if (HAS_GAS) return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](arg));
+  if (API_URL) {
+    const req = fn === "submitVote"
+      ? fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ action: "vote" }, arg)) })
+      : fetch(API_URL + "?action=results&pass=" + encodeURIComponent(arg) + "&t=" + Date.now());
+    return req.then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+  }
   return new Promise(res => setTimeout(() => res(demo[fn](arg)), 450));
 }
-if (!HAS_GAS) { $("#modeChip").hidden = false; $("#adReset").hidden = false; }
+if (!HAS_GAS && !API_URL) { const m = $("#modeChip"); m.textContent = "പ്രിവ്യൂ: വോട്ടുകൾ ഈ ഫോണിൽ മാത്രം"; m.classList.add("demo"); $("#adReset").hidden = false; $("#adWarn").hidden = false; }
 
 /* thoranam */
 $("#thoranam").innerHTML = Array.from({length: 60}, (_, k) => `<i style="--k:${k}"></i>`).join("");
@@ -525,6 +545,11 @@ function renderResults(r){
   $("#res").innerHTML = rows.map((x,k) => `<li class="${x.c?"":"zero"}" style="--i:${k}"><span class="rk">${k+1}</span><span class="nmx">${esc(x.n)}</span>
     <span class="ct">${x.c}<small>${total ? Math.round(x.c*100/total) : 0}%</small></span><span class="track"><i data-w="${(x.c*100/max).toFixed(1)}"></i></span></li>`).join("");
   requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll(".track i").forEach(i => i.style.width = i.dataset.w + "%")));
+  const rec = r.recent || [];
+  $("#recentH").hidden = !rec.length;
+  $("#recent").innerHTML = rec.map(v => `<li><b>${esc(v.choice)}</b><span>${esc(v.name)} · ${esc(v.at)}</span></li>`).join("");
+  const sl = $("#sheetLink");
+  if (r.sheetUrl && /^https:\/\//.test(r.sheetUrl)) { sl.hidden = false; sl.innerHTML = `എല്ലാ വോട്ടുകളും വിശദമായി: <a href="${esc(r.sheetUrl)}" target="_blank" rel="noopener">Google Sheet തുറക്കുക</a>`; }
   flash("പുതുക്കിയത് " + new Date().toLocaleTimeString("en-IN"));
 }
 function flash(m){ $("#adToast").textContent = m; }
