@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>പേരുകൾ തെരഞ്ഞെടുക്കൂ 2K27</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Malayalam:wght@400;600;800&family=Big+Shoulders+Display:wght@700;900&display=swap">
+<style>
+/* VOICE: festive, warm, a neighbourhood celebration at night.
+   IDEA: a temple-festival stage — brass lamp, mango-leaf thoranam, embers rising.
+   PICTURE: lit nilavilakku with flickering flames; then the name board itself.
+   COLOUR and TYPE: deep festival night, brass gold, marigold, rose accent; Anek Malayalam + Big Shoulders.
+   LAYOUT: one calm column — hero, step card; names as a glowing grid; sticky submit bar. */
+:root{
+  --night:#140f2e;--night2:#261b57;--brass:#e6b24c;--gold:#f7cd5e;--deep:#9c6b22;
+  --ivory:#fbf3e2;--ink:#1c1530;--rose:#f0728d;--mist:#bcb3de;--marigold:#ff9f1c;
+  --f-d:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --f-b:"Anek Malayalam","Noto Sans Malayalam","Manjari",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;font:17px/1.55 var(--f-b);color:var(--ivory);overflow-x:clip;
+  background:radial-gradient(900px 520px at 50% -10%,var(--night2),transparent 70%),
+             radial-gradient(600px 400px at 100% 100%,color-mix(in srgb,var(--rose) 14%,transparent),transparent 70%),var(--night);
+  background-attachment:fixed;
+  padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+canvas.fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#embers{z-index:0}#confetti{z-index:60}
+[hidden]{display:none!important}
+button,input{font:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--rose);outline-offset:3px}
+
+/* thoranam */
+.thoranam{position:relative;z-index:2;height:46px;display:flex;justify-content:center;overflow:hidden;
+  background:linear-gradient(var(--deep),var(--deep)) 0 5px/100% 3px no-repeat}
+.thoranam i{flex:none;width:26px;height:40px;margin-top:6px;transform-origin:50% 0;
+  background:linear-gradient(160deg,#9ad86a,#3f8f3a);clip-path:polygon(50% 0,100% 30%,50% 100%,0 30%);
+  animation:sway 3.2s ease-in-out infinite;animation-delay:calc(var(--k) * -.23s)}
+.thoranam i:nth-child(3n+2){background:linear-gradient(160deg,var(--gold),var(--marigold));clip-path:circle(42% at 50% 40%);height:30px}
+.thoranam i:nth-child(3n){background:linear-gradient(160deg,#ffb3c1,var(--rose));clip-path:polygon(50% 0,100% 35%,50% 100%,0 35%)}
+@keyframes sway{50%{transform:rotate(9deg)}}
+
+.wrap{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:10px max(16px,4vw) 140px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:6px}
+.chip{font-size:.85rem;color:var(--mist);border:1px dashed color-mix(in srgb,var(--mist) 45%,transparent);border-radius:999px;padding:4px 12px}
+.ghost{background:transparent;color:var(--ivory);border:1.5px solid color-mix(in srgb,var(--mist) 45%,transparent);border-radius:999px;padding:9px 16px 7px;cursor:pointer;font-weight:600;font-size:.95rem;min-height:44px;white-space:nowrap}
+.ghost:hover{border-color:var(--brass);color:var(--gold)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 26px;margin:14px 0 26px}
+.lamp{width:clamp(110px,18vw,170px);height:auto;filter:drop-shadow(0 0 30px color-mix(in srgb,var(--marigold) 45%,transparent))}
+.flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick 1.6s ease-in-out infinite}
+.flame:nth-of-type(2){animation-delay:-.5s}.flame:nth-of-type(3){animation-delay:-1s}
+@keyframes flick{0%,100%{transform:scale(1,1) skewX(0)}30%{transform:scale(.92,1.08) skewX(-4deg)}60%{transform:scale(1.05,.94) skewX(3deg)}}
+.eyebrow{font-family:var(--f-b);font-weight:800;color:var(--brass);font-size:clamp(1.05rem,2.6vw,1.35rem);line-height:1.3}
+h1{margin:2px 0 6px;font-weight:800;font-size:clamp(2rem,5.4vw,3.2rem);line-height:1.08;text-wrap:balance;
+  background:linear-gradient(100deg,var(--ivory) 30%,var(--gold) 50%,var(--ivory) 70%) 0 0/250% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+@keyframes shine{to{background-position:-250% 0}}
+.sub{margin:0;color:var(--mist);max-width:56ch}
+
+/* steps */
+.steps{display:flex;gap:8px;margin:0 0 18px;flex-wrap:wrap}
+.steps span{display:flex;align-items:center;gap:8px;font-size:.92rem;color:var(--mist);padding:6px 12px 4px;border-radius:999px;background:color-mix(in srgb,var(--ink) 70%,transparent);border:1px solid transparent;transition:.4s}
+.steps b{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--mist) 25%,transparent);font-family:var(--f-d);color:var(--ivory)}
+.steps .on{color:var(--ivory);border-color:var(--brass)}
+.steps .on b{background:var(--brass);color:var(--ink)}
+.steps .ok b{background:var(--gold);color:var(--ink)}
+
+/* cards & screens */
+.screen{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(26px) scale(.98)}}
+.card{position:relative;border-radius:26px;padding:clamp(20px,4vw,34px);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--night2) 92%,transparent),color-mix(in srgb,var(--night) 92%,transparent));
+  border:2px solid var(--deep);box-shadow:0 0 0 6px color-mix(in srgb,var(--deep) 22%,transparent),0 30px 60px -30px #000;overflow:hidden}
+.card::before{content:"";position:absolute;inset:-2px;border-radius:inherit;pointer-events:none;
+  background:conic-gradient(from var(--a,0deg),transparent 0 70%,color-mix(in srgb,var(--gold) 70%,transparent) 80%,transparent 90%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;padding:2px;animation:orbit 5s linear infinite}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes orbit{to{--a:360deg}}
+.form{max-width:520px;margin:0 auto;display:grid;gap:18px}
+.form h2{margin:0;font-size:1.6rem;line-height:1.2}
+label{display:grid;gap:6px;font-weight:600}
+.field{position:relative}
+input.in{width:100%;min-height:54px;padding:14px 16px 12px;border-radius:14px;font-size:17px;color:var(--ink);background:var(--ivory);border:2px solid transparent;transition:border-color .25s,box-shadow .25s}
+input.in:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 5px color-mix(in srgb,var(--gold) 25%,transparent)}
+.err{color:var(--rose);font-size:.92rem;min-height:1.3em;font-weight:600}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.cta{position:relative;overflow:hidden;font-weight:800;font-size:1.2rem;color:var(--ink);cursor:pointer;
+  background:linear-gradient(180deg,var(--gold),var(--brass));border:0;border-radius:999px;padding:16px 34px 13px;min-height:54px;
+  box-shadow:0 6px 0 var(--deep),0 18px 34px -14px var(--brass);transition:transform .08s,box-shadow .08s,filter .2s}
+.cta::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#fff8,transparent);transform:skewX(-20deg);animation:sweep 3.4s ease-in-out infinite}
+@keyframes sweep{60%,100%{left:130%}}
+.cta:hover{filter:brightness(1.07)}
+.cta:active{transform:translateY(4px);box-shadow:0 2px 0 var(--deep)}
+.cta:disabled{filter:saturate(.3) brightness(.75);cursor:default}
+.note{font-size:.9rem;color:var(--mist);margin:0}
+
+/* names */
+.listhead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 20px;margin-bottom:18px}
+.listhead h2{margin:0;font-size:clamp(1.8rem,4.6vw,2.6rem);line-height:1.1;font-weight:800;color:var(--gold);text-shadow:0 0 24px color-mix(in srgb,var(--marigold) 50%,transparent)}
+.listhead p{margin:4px 0 0;color:var(--mist)}
+.search{flex:1 1 220px;max-width:320px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:12px}
+.nm{position:relative;overflow:hidden;text-align:left;display:flex;align-items:center;gap:12px;min-height:66px;padding:12px 14px 10px;
+  border-radius:16px;cursor:pointer;color:var(--ivory);background:color-mix(in srgb,var(--ink) 80%,transparent);
+  border:1.5px solid color-mix(in srgb,var(--mist) 22%,transparent);font-weight:600;font-size:1.05rem;line-height:1.25;
+  animation:pop-in .55s cubic-bezier(.2,.9,.3,1.3) both;animation-delay:calc(var(--i) * 22ms);transition:transform .2s,border-color .2s,box-shadow .3s,background .3s}
+@keyframes pop-in{from{opacity:0;transform:translateY(16px) scale(.9)}}
+.nm:hover{transform:translateY(-3px);border-color:var(--brass);box-shadow:0 12px 26px -16px var(--brass)}
+.nm .no{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:900 .95rem/1 var(--f-d);
+  background:color-mix(in srgb,var(--mist) 18%,transparent);color:var(--mist);transition:.3s}
+.nm[aria-checked="true"]{background:linear-gradient(140deg,var(--gold),var(--marigold));color:var(--ink);border-color:var(--gold);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 28%,transparent),0 16px 36px -12px var(--marigold);animation:chosen .5s ease-out}
+.nm[aria-checked="true"] .no{background:var(--ink);color:var(--gold)}
+.nm[aria-checked="true"] .no::before{content:"✓"}
+.nm[aria-checked="true"] .no span{display:none}
+@keyframes chosen{40%{transform:scale(1.06)}}
+.ripple{position:absolute;border-radius:50%;background:#fff6;transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(4);opacity:0}}
+.empty{color:var(--mist);padding:20px 0}
+
+.bar{position:fixed;z-index:30;left:0;right:0;bottom:0;padding:14px max(16px,4vw) calc(14px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(180deg,transparent,var(--night) 30%);transform:translateY(110%);transition:transform .45s cubic-bezier(.2,.9,.3,1.1)}
+.bar.show{transform:none}
+.bar .in2{max-width:980px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;
+  background:var(--ink);border:2px solid var(--brass);border-radius:22px;padding:12px 14px 12px 20px;box-shadow:0 -10px 40px -20px var(--marigold)}
+.bar .pick{font-size:.95rem;color:var(--mist)}
+.bar .pick b{display:block;color:var(--gold);font-size:1.25rem;line-height:1.2}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:color-mix(in srgb,#05030f 75%,transparent);backdrop-filter:blur(6px);animation:fade .3s}
+@keyframes fade{from{opacity:0}}
+.modal .card{width:min(100%,460px);text-align:center;animation:zoom .45s cubic-bezier(.2,.9,.3,1.25)}
+@keyframes zoom{from{opacity:0;transform:scale(.85)}}
+.big{font-size:clamp(1.6rem,6vw,2.2rem);font-weight:800;color:var(--gold);line-height:1.2;margin:10px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+
+/* done */
+.done{text-align:center;max-width:620px;margin:0 auto}
+.medal{width:130px;height:130px;margin:0 auto 10px;display:block}
+.medal circle{stroke-dasharray:340;stroke-dashoffset:340;animation:draw 1s .2s ease-out forwards}
+.medal path{stroke-dasharray:80;stroke-dashoffset:80;animation:draw .5s 1s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.done h2{font-size:clamp(1.8rem,5vw,2.6rem);margin:0;line-height:1.15}
+.voted{display:inline-block;margin:16px 0 6px;padding:14px 26px 10px;border-radius:18px;font-weight:800;font-size:clamp(1.4rem,5vw,2rem);color:var(--ink);
+  background:linear-gradient(140deg,var(--gold),var(--marigold));box-shadow:0 18px 40px -16px var(--marigold);animation:chosen .8s 1.2s both}
+
+/* admin */
+.admin{position:fixed;inset:0;z-index:55;overflow:auto;background:var(--night);animation:fade .3s;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+.admin .wrap{padding-bottom:50px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.stat{border-radius:18px;padding:14px 16px;background:var(--ink);border:1.5px solid color-mix(in srgb,var(--mist) 22%,transparent)}
+.stat small{color:var(--mist);font-size:.9rem}
+.stat b{display:block;font:900 clamp(1.8rem,5vw,2.6rem)/1.1 var(--f-d);color:var(--gold);font-variant-numeric:tabular-nums}
+.stat.lead b{font:800 clamp(1.15rem,3.4vw,1.5rem)/1.25 var(--f-b);color:var(--ivory)}
+.res{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.res li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:6px 12px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--ink) 85%,transparent);
+  animation:pop-in .5s both;animation-delay:calc(var(--i) * 18ms)}
+.res .rk{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:900 1rem/1 var(--f-d);background:color-mix(in srgb,var(--mist) 18%,transparent)}
+.res li:nth-child(1) .rk{background:var(--gold);color:var(--ink)}
+.res li:nth-child(2) .rk{background:#cdd4e0;color:var(--ink)}
+.res li:nth-child(3) .rk{background:#d58e58;color:var(--ink)}
+.res .nmx{font-weight:600}
+.res .ct{font:900 1.4rem/1 var(--f-d);color:var(--gold);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.res .ct small{font:600 .8rem var(--f-b);color:var(--mist);margin-left:4px}
+.track{grid-column:2/4;height:8px;border-radius:4px;background:color-mix(in srgb,var(--mist) 14%,transparent);overflow:hidden}
+.track i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--brass),var(--marigold));transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.res li.zero .ct{color:var(--mist)}
+.toast{color:var(--gold);font-size:.92rem;min-height:1.4em}
+
+@media(max-width:600px){
+  .hero{grid-template-columns:minmax(0,1fr);text-align:center;justify-items:center}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat.lead{grid-column:1/-1}
+  .bar .cta{width:100%}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .nm{font-size:.98rem;padding:10px;gap:8px}.nm .no{width:28px;height:28px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<canvas id="embers" class="fx" aria-hidden="true"></canvas>
+<canvas id="confetti" class="fx" aria-hidden="true"></canvas>
+
+<div class="thoranam" id="thoranam" aria-hidden="true"></div>
+
+<div class="wrap">
+  <div class="top">
+    <span class="chip" id="modeChip" hidden>പ്രിവ്യൂ: വോട്ടുകൾ ഈ ഉപകരണത്തിൽ മാത്രം</span>
+    <span></span>
+    <button class="ghost" id="adminBtn">🔒 അഡ്മിൻ</button>
+  </div>
+
+  <header class="hero">
+    <svg class="lamp" viewBox="0 0 160 220" aria-hidden="true">
+      <defs>
+        <linearGradient id="br" x1="0" x2="1"><stop offset="0" stop-color="#9c6b22"/><stop offset=".45" stop-color="#f7cd5e"/><stop offset="1" stop-color="#9c6b22"/></linearGradient>
+        <radialGradient id="fl" cx=".5" cy=".75" r=".6"><stop offset="0" stop-color="#fff7d6"/><stop offset=".45" stop-color="#ffc23d"/><stop offset="1" stop-color="#ff6a1c" stop-opacity="0"/></radialGradient>
+        <radialGradient id="halo"><stop offset="0" stop-color="#ffb02e" stop-opacity=".55"/><stop offset="1" stop-color="#ffb02e" stop-opacity="0"/></radialGradient>
+      </defs>
+      <circle cx="80" cy="52" r="60" fill="url(#halo)"/>
+      <path class="flame" d="M80 14c9 14 12 24 0 38-12-14-9-24 0-38z" fill="url(#fl)"/>
+      <path class="flame" d="M38 44c7 11 9 19 0 29-9-10-7-18 0-29z" fill="url(#fl)"/>
+      <path class="flame" d="M122 44c7 11 9 19 0 29-9-10-7-18 0-29z" fill="url(#fl)"/>
+      <path d="M22 72h116c-6 14-28 22-58 22S28 86 22 72z" fill="url(#br)"/>
+      <ellipse cx="80" cy="72" rx="58" ry="6" fill="#f7cd5e"/>
+      <rect x="74" y="94" width="12" height="70" fill="url(#br)"/>
+      <ellipse cx="80" cy="112" rx="14" ry="6" fill="url(#br)"/><ellipse cx="80" cy="140" rx="11" ry="5" fill="url(#br)"/>
+      <path d="M52 200c4-22 16-36 28-36s24 14 28 36z" fill="url(#br)"/>
+      <ellipse cx="80" cy="202" rx="40" ry="8" fill="#9c6b22"/>
+    </svg>
+    <div>
+      <div class="eyebrow">പരിപാടിയുടെ പേര് തിരഞ്ഞെടുപ്പ്</div>
+      <h1>അയൽപക്കം റസിഡൻസ് അസോസിയേഷൻ<br>ആനുവൽ ഡേ പ്രോഗ്രാം</h1>
+      <p class="sub">ഇഷ്ടപ്പെട്ട ഒരു പേര് തിരഞ്ഞെടുത്ത് സമർപ്പിക്കൂ. ഒരു ഫോണിൽ നിന്ന് ഒരു പ്രാവശ്യം മാത്രമേ വോട്ട് ചെയ്യാൻ കഴിയൂ.</p>
+    </div>
+  </header>
+
+  <nav class="steps" aria-label="ഘട്ടങ്ങൾ">
+    <span data-s="1"><b>1</b>രജിസ്ട്രേഷൻ</span>
+    <span data-s="2"><b>2</b>പേര് തിരഞ്ഞെടുക്കൽ</span>
+    <span data-s="3"><b>3</b>പൂർത്തിയായി</span>
+  </nav>
+
+  <!-- 1. registration -->
+  <section class="screen" id="s1">
+    <form class="card form" id="regForm" novalidate>
+      <h2>രജിസ്റ്റർ ചെയ്യൂ</h2>
+      <label>നിങ്ങളുടെ പേര്
+        <input class="in" id="fName" autocomplete="name" maxlength="60" placeholder="ഉദാ: അനിത രാജൻ">
+      </label>
+      <label>മൊബൈൽ നമ്പർ
+        <input class="in" id="fMobile" inputmode="numeric" autocomplete="tel" maxlength="14" placeholder="10 അക്ക നമ്പർ">
+      </label>
+      <div class="err" id="regErr" aria-live="polite"></div>
+      <button class="cta" type="submit">തുടരുക →</button>
+      <p class="note">നിങ്ങളുടെ നമ്പർ ഈ തിരഞ്ഞെടുപ്പിന് മാത്രമേ ഉപയോഗിക്കൂ.</p>
+    </form>
+  </section>
+
+  <!-- 2. names -->
+  <section class="screen" id="s2" hidden>
+    <div class="listhead">
+      <div>
+        <h2>പേരുകൾ തെരഞ്ഞെടുക്കൂ</h2>
+        <p id="hello"></p>
+      </div>
+      <input class="in search" id="q" type="search" placeholder="🔍 പേര് തിരയുക">
+    </div>
+    <div class="grid" id="grid" role="radiogroup" aria-label="പേരുകൾ"></div>
+    <p class="empty" id="noHit" hidden>ആ പേര് ലിസ്റ്റിൽ ഇല്ല.</p>
+  </section>
+
+  <!-- 3. done -->
+  <section class="screen" id="s3" hidden>
+    <div class="card done">
+      <svg class="medal" viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="52" fill="none" stroke="#f7cd5e" stroke-width="7" stroke-linecap="round"/>
+        <path d="M36 62l16 16 32-36" fill="none" stroke="#ff9f1c" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <h2 id="doneTitle">നന്ദി!</h2>
+      <div class="voted" id="doneChoice"></div>
+      <p class="sub" id="doneMsg" style="margin-inline:auto"></p>
+    </div>
+  </section>
+</div>
+
+<!-- sticky submit -->
+<div class="bar" id="bar">
+  <div class="in2">
+    <div class="pick">നിങ്ങൾ തിരഞ്ഞെടുത്തത്<b id="pickName">—</b></div>
+    <button class="cta" id="submitBtn">സമർപ്പിക്കുക ✓</button>
+  </div>
+</div>
+
+<!-- confirm -->
+<div class="modal" id="confirm" hidden role="dialog" aria-modal="true" aria-labelledby="cfT">
+  <div class="card">
+    <div class="eyebrow" id="cfT">ഉറപ്പാണോ?</div>
+    <div class="big" id="cfName"></div>
+    <p class="note">ഒരിക്കൽ സമർപ്പിച്ചാൽ പിന്നീട് മാറ്റാൻ കഴിയില്ല.</p>
+    <div class="err" id="cfErr" aria-live="polite"></div>
+    <div class="row">
+      <button class="ghost" id="cfNo">മാറ്റം വരുത്തുക</button>
+      <button class="cta" id="cfYes">ഉറപ്പ്, സമർപ്പിക്കുക</button>
+    </div>
+  </div>
+</div>
+
+<!-- admin login -->
+<div class="modal" id="login" hidden role="dialog" aria-modal="true" aria-labelledby="lgT">
+  <form class="card" id="lgForm" novalidate>
+    <div class="eyebrow" id="lgT">അഡ്മിൻ ലോഗിൻ</div>
+    <p class="note" style="margin:10px 0">ഫലങ്ങൾ കാണാൻ പാസ്‌വേഡ് നൽകുക</p>
+    <input class="in" id="lgPass" type="password" inputmode="numeric" autocomplete="off" placeholder="പാസ്‌വേഡ്" style="text-align:center;letter-spacing:.3em">
+    <div class="err" id="lgErr" aria-live="polite"></div>
+    <div class="row">
+      <button class="ghost" type="button" id="lgNo">റദ്ദാക്കുക</button>
+      <button class="cta" type="submit">തുറക്കുക</button>
+    </div>
+  </form>
+</div>
+
+<!-- admin dashboard -->
+<div class="admin" id="admin" hidden>
+  <div class="wrap">
+    <div class="top">
+      <div class="eyebrow">അഡ്മിൻ · തത്സമയ ഫലങ്ങൾ</div>
+      <button class="ghost" id="adClose">✕ അടയ്ക്കുക</button>
+    </div>
+    <h1 style="font-size:clamp(1.8rem,5vw,2.6rem)">പേരുകൾക്ക് കിട്ടിയ വോട്ടുകൾ</h1>
+    <div class="stats">
+      <div class="stat"><small>ആകെ വോട്ടുകൾ</small><b id="stTotal">0</b></div>
+      <div class="stat"><small>ആകെ പേരുകൾ</small><b id="stNames">0</b></div>
+      <div class="stat lead"><small>ഇപ്പോൾ മുന്നിൽ</small><b id="stLead">—</b></div>
+    </div>
+    <div class="row" style="justify-content:flex-start;margin:0 0 14px">
+      <button class="ghost" id="adRefresh">↻ പുതുക്കുക</button>
+      <button class="ghost" id="adCopy">ഫലങ്ങൾ കോപ്പി ചെയ്യുക</button>
+      <button class="ghost" id="adReset" hidden>പ്രിവ്യൂ വോട്ടുകൾ മായ്ക്കുക</button>
+    </div>
+    <div class="toast" id="adToast" aria-live="polite"></div>
+    <ol class="res" id="res"></ol>
+  </div>
+</div>
+
+<script>
+{
+const NAMES = ["AURA 2K27","അയൽപക്കം ഫെസ്റ്റ്","നിറം 2K27","രാഗം 2K27","സമന്വയ 2K27","സമത്വ 2K27","നിലാമഴ 2K27","വർണ്ണം 2K27","പഞ്ചവർണ്ണം","പൂനിലാവ്",
+"ഉണർവ് 2K27","പൊൻപുലരി 2K27","യുഗ്മം","തപസ്യ","ധ്വനി 2K27","നൂപുരം 2K27","അയൽപ്പൊലിമ","സ്മൃതി മധുരം 2K27","ഒരുമയുടെ കളിത്തട്ടകം 2K27","ചിരിയും ചിന്തയും 2K27",
+"ഐക്യം","സ്നേഹത്തീരം","നൃത്തം","ചിലങ്ക","ഇമ്പം 2K27","മിഴിവ് 2K27","Chilambe","നൊവേര 2027","കാർണിവ 2027","ഫെസ്റ്റിവ 2027",
+"ധമാക്ക 2027","ആർദ്രം 2027","Sneha Santhram 2027","ഹൃദയപൂർവ്വം 2K27","സ്നേഹദീപം 2K27","സഹൃദയ","Aurora 2K27 (ഓറോറ)","രസധാര 2K27","സർഗം 2K27","തില്ലാന",
+"Euphoria 2K27","Vibe 2K27","Fest Fiesta","Celebra 2K27","അരങ്ങ് 2K27","ഉത്സവ് 2K27","മന്ദാരം","റിഥം 2K27"];
+const DEMO_PASS = "757575";
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const HAS_GAS = typeof google !== "undefined" && google.script && google.script.run;
+
+/* storage (safe) */
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+let device = store.get("nv-device");
+if (!device) { device = "d" + Date.now().toString(36) + Math.random().toString(36).slice(2,10); store.set("nv-device", device); }
+
+/* backend: Apps Script when deployed, local preview otherwise */
+const demo = {
+  submitVote(p){
+    const all = store.get("nv-demo-votes") || [];
+    const hit = all.find(v => v.mobile === p.mobile || v.device === p.device);
+    if (hit) return { ok:false, reason: hit.mobile === p.mobile ? "mobile" : "device", choice: hit.choice };
+    all.push(p); store.set("nv-demo-votes", all); return { ok:true };
+  },
+  getResults(pass){
+    if (pass !== DEMO_PASS) return { ok:false };
+    const counts = {}; (store.get("nv-demo-votes") || []).forEach(v => counts[v.choice] = (counts[v.choice]||0)+1);
+    return { ok:true, counts, total: Object.values(counts).reduce((a,b)=>a+b,0) };
+  }
+};
+function call(fn, arg){
+  if (HAS_GAS) return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](arg));
+  return new Promise(res => setTimeout(() => res(demo[fn](arg)), 450));
+}
+if (!HAS_GAS) { $("#modeChip").hidden = false; $("#adReset").hidden = false; }
+
+/* thoranam */
+$("#thoranam").innerHTML = Array.from({length: 60}, (_, k) => `<i style="--k:${k}"></i>`).join("");
+
+/* embers */
+const ec = $("#embers"), ex = ec.getContext("2d");
+let dpr = 1, embers = [];
+function size(){ dpr = Math.min(2, devicePixelRatio || 1); for (const c of [ec, $("#confetti")]) { c.width = innerWidth*dpr; c.height = innerHeight*dpr; } }
+size(); addEventListener("resize", size);
+for (let i = 0; i < (reduce ? 0 : 38); i++) embers.push({ x: Math.random(), y: Math.random(), r: 1 + Math.random()*2.4, s: .0006 + Math.random()*.0014, w: Math.random()*6.28 });
+(function tickE(){
+  ex.setTransform(dpr,0,0,dpr,0,0); ex.clearRect(0,0,innerWidth,innerHeight);
+  for (const e of embers) {
+    e.y -= e.s; e.w += .02; if (e.y < -.05) { e.y = 1.05; e.x = Math.random(); }
+    const a = .35 + .35*Math.sin(e.w*2);
+    ex.beginPath(); ex.fillStyle = `rgba(255,${170+Math.round(60*Math.sin(e.w))},70,${a})`;
+    ex.shadowColor = "#ffb02e"; ex.shadowBlur = 10;
+    ex.arc(e.x*innerWidth + Math.sin(e.w)*14, e.y*innerHeight, e.r, 0, 6.28); ex.fill();
+  }
+  if (embers.length) requestAnimationFrame(tickE);
+})();
+
+/* confetti */
+const cc = $("#confetti"), cx = cc.getContext("2d");
+const COL = ["#f7cd5e","#e6b24c","#f0728d","#fbf3e2","#ff9f1c","#9ad86a"];
+let parts = [], running = false;
+function burst(x, y, n){
+  if (reduce) n = Math.round(n/4);
+  for (let i = 0; i < n; i++) { const a = -Math.PI/2 + (Math.random()-.5)*2.4, sp = 6 + Math.random()*12;
+    parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,w:6+Math.random()*6,h:9+Math.random()*8,r:Math.random()*6.28,vr:(Math.random()-.5)*.35,c:COL[i%COL.length],sw:Math.random()*6.28}); }
+  if (!running) { running = true; requestAnimationFrame(loopC); }
+}
+function loopC(){
+  cx.setTransform(dpr,0,0,dpr,0,0); cx.clearRect(0,0,innerWidth,innerHeight);
+  parts = parts.filter(p => p.y < innerHeight + 40);
+  for (const p of parts) { p.vy += .28; p.vx *= .985; p.sw += .1; p.x += p.vx + Math.sin(p.sw)*.8; p.y += p.vy; p.r += p.vr;
+    cx.save(); cx.translate(p.x,p.y); cx.rotate(p.r); cx.scale(1,Math.cos(p.sw*1.5)); cx.fillStyle = p.c; cx.fillRect(-p.w/2,-p.h/2,p.w,p.h); cx.restore(); }
+  if (parts.length) requestAnimationFrame(loopC); else { running = false; cx.clearRect(0,0,innerWidth,innerHeight); }
+}
+function celebrate(){
+  burst(innerWidth/2, innerHeight*.45, 160);
+  setTimeout(() => { burst(innerWidth*.15, innerHeight*.8, 110); burst(innerWidth*.85, innerHeight*.8, 110); }, 600);
+  try { const C = window.AudioContext || window.webkitAudioContext, a = new C(), t = a.currentTime;
+    [523.25,659.25,783.99,1046.5].forEach((f,i) => { const o = a.createOscillator(), g = a.createGain(); o.type = "triangle"; o.frequency.value = f;
+      g.gain.setValueAtTime(.0001,t+i*.12); g.gain.exponentialRampToValueAtTime(.15,t+i*.12+.02); g.gain.exponentialRampToValueAtTime(.0001,t+i*.12+.9);
+      o.connect(g); g.connect(a.destination); o.start(t+i*.12); o.stop(t+i*.12+1); }); } catch(e){}
+}
+
+/* screens */
+let reg = { name:"", mobile:"" }, choice = null;
+function show(n){
+  ["#s1","#s2","#s3"].forEach((id,i) => $(id).hidden = i+1 !== n);
+  document.querySelectorAll(".steps span").forEach(s => { const k = +s.dataset.s; s.classList.toggle("on", k===n); s.classList.toggle("ok", k<n); });
+  $("#bar").classList.toggle("show", n===2 && !!choice);
+  scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+}
+function shake(el){ el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); }
+
+/* 1 — registration */
+$("#regForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = $("#fName").value.trim(), mobile = $("#fMobile").value.replace(/\D/g,"").replace(/^(91|0)(?=\d{10}$)/,"");
+  let msg = "";
+  if (name.length < 2) msg = "ദയവായി നിങ്ങളുടെ പേര് നൽകുക.";
+  else if (!/^[6-9]\d{9}$/.test(mobile)) msg = "ശരിയായ 10 അക്ക മൊബൈൽ നമ്പർ നൽകുക.";
+  $("#regErr").textContent = msg;
+  if (msg) { shake($("#regForm")); return; }
+  reg = { name, mobile };
+  $("#hello").textContent = `നമസ്കാരം ${name}, ഇഷ്ടപ്പെട്ട ഒരു പേരിൽ തൊടൂ.`;
+  renderGrid(); show(2);
+});
+
+/* 2 — names */
+function renderGrid(){
+  $("#grid").innerHTML = NAMES.map((n,i) =>
+    `<button type="button" class="nm" role="radio" aria-checked="${n===choice}" data-n="${esc(n)}" style="--i:${i}"><span class="no"><span>${i+1}</span></span><span>${esc(n)}</span></button>`).join("");
+}
+$("#grid").addEventListener("click", e => {
+  const b = e.target.closest(".nm"); if (!b) return;
+  choice = b.dataset.n;
+  document.querySelectorAll(".nm").forEach(x => x.setAttribute("aria-checked", x === b));
+  const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height), rp = document.createElement("span");
+  rp.className = "ripple"; rp.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;
+  b.appendChild(rp); setTimeout(() => rp.remove(), 650);
+  burst(r.left + r.width/2, r.top + r.height/2, 18);
+  $("#pickName").textContent = choice;
+  $("#bar").classList.add("show");
+});
+$("#q").addEventListener("input", e => {
+  const q = e.target.value.trim().toLowerCase(); let any = false;
+  document.querySelectorAll(".nm").forEach(b => { const m = !q || b.dataset.n.toLowerCase().includes(q); b.hidden = !m; any = any || m; });
+  $("#noHit").hidden = any;
+});
+$("#submitBtn").addEventListener("click", () => {
+  if (!choice) return;
+  $("#cfName").textContent = choice; $("#cfErr").textContent = ""; $("#confirm").hidden = false; $("#cfYes").focus();
+});
+$("#cfNo").addEventListener("click", () => $("#confirm").hidden = true);
+$("#cfYes").addEventListener("click", async () => {
+  const btn = $("#cfYes"); btn.disabled = true; btn.textContent = "സമർപ്പിക്കുന്നു…";
+  try {
+    const r = await call("submitVote", { name: reg.name, mobile: reg.mobile, choice, device });
+    if (r && r.ok) { store.set("nv-voted", { name: reg.name, choice }); $("#confirm").hidden = true; finish(reg.name, choice, false); }
+    else if (r && (r.reason === "device" || r.reason === "mobile")) {
+      store.set("nv-voted", { name: reg.name, choice: r.choice || "" }); $("#confirm").hidden = true;
+      finish(reg.name, r.choice || "", r.reason);
+    } else { $("#cfErr").textContent = "വിവരങ്ങൾ ശരിയല്ല. വീണ്ടും ശ്രമിക്കൂ."; }
+  } catch(err) { $("#cfErr").textContent = "നെറ്റ്‌വർക്ക് പ്രശ്നം. വീണ്ടും ശ്രമിക്കൂ."; }
+  btn.disabled = false; btn.textContent = "ഉറപ്പ്, സമർപ്പിക്കുക";
+});
+
+/* 3 — done */
+function finish(name, ch, already){
+  $("#doneTitle").textContent = already ? "നിങ്ങൾ ഇതിനകം വോട്ട് ചെയ്തു" : `നന്ദി, ${name}!`;
+  $("#doneChoice").textContent = ch || "✓";
+  $("#doneChoice").hidden = !ch;
+  $("#doneMsg").textContent = already === "mobile" ? "ഈ മൊബൈൽ നമ്പറിൽ നിന്ന് ഇതിനകം ഒരു വോട്ട് രേഖപ്പെടുത്തിയിട്ടുണ്ട്."
+    : already ? "ഈ ഫോണിൽ നിന്ന് ഒരു പ്രാവശ്യം മാത്രമേ വോട്ട് ചെയ്യാൻ കഴിയൂ."
+    : "നിങ്ങളുടെ വോട്ട് വിജയകരമായി രേഖപ്പെടുത്തി. ഫലം ഉടൻ പ്രഖ്യാപിക്കും!";
+  $("#bar").classList.remove("show");
+  show(3);
+  if (!already) celebrate();
+}
+const prev = store.get("nv-voted");
+if (prev) { finish(prev.name, prev.choice, "device"); } else show(1);
+
+/* admin */
+let pass = "", timer = null, lastRows = [];
+$("#adminBtn").addEventListener("click", () => { $("#lgErr").textContent = ""; $("#lgPass").value = ""; $("#login").hidden = false; $("#lgPass").focus(); });
+$("#lgNo").addEventListener("click", () => $("#login").hidden = true);
+$("#lgForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const p = $("#lgPass").value.trim();
+  try {
+    const r = await call("getResults", p);
+    if (!r || !r.ok) { $("#lgErr").textContent = "പാസ്‌വേഡ് തെറ്റാണ്."; shake($("#lgForm")); return; }
+    pass = p; $("#login").hidden = true; $("#admin").hidden = false; document.body.style.overflow = "hidden";
+    renderResults(r); clearInterval(timer); timer = setInterval(refresh, 15000);
+  } catch(err) { $("#lgErr").textContent = "നെറ്റ്‌വർക്ക് പ്രശ്നം."; }
+});
+async function refresh(){
+  try { const r = await call("getResults", pass); if (r && r.ok) renderResults(r); } catch(e) { flash("പുതുക്കാൻ കഴിഞ്ഞില്ല"); }
+}
+function renderResults(r){
+  const counts = r.counts || {};
+  const rows = NAMES.map((n,i) => ({ n, c: counts[n] || 0, i }));
+  Object.keys(counts).forEach(k => { if (!NAMES.includes(k)) rows.push({ n:k, c:counts[k], i:999 }); });
+  rows.sort((a,b) => b.c - a.c || a.i - b.i);
+  lastRows = rows;
+  const total = r.total || 0, max = Math.max(1, ...rows.map(x => x.c));
+  $("#stTotal").textContent = total; $("#stNames").textContent = NAMES.length;
+  $("#stLead").textContent = rows[0] && rows[0].c ? `${rows[0].n} (${rows[0].c})` : "ഇതുവരെ വോട്ടില്ല";
+  $("#res").innerHTML = rows.map((x,k) => `<li class="${x.c?"":"zero"}" style="--i:${k}"><span class="rk">${k+1}</span><span class="nmx">${esc(x.n)}</span>
+    <span class="ct">${x.c}<small>${total ? Math.round(x.c*100/total) : 0}%</small></span><span class="track"><i data-w="${(x.c*100/max).toFixed(1)}"></i></span></li>`).join("");
+  requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll(".track i").forEach(i => i.style.width = i.dataset.w + "%")));
+  flash("പുതുക്കിയത് " + new Date().toLocaleTimeString("en-IN"));
+}
+function flash(m){ $("#adToast").textContent = m; }
+$("#adRefresh").addEventListener("click", refresh);
+$("#adClose").addEventListener("click", () => { $("#admin").hidden = true; clearInterval(timer); pass = ""; document.body.style.overflow = ""; });
+$("#adCopy").addEventListener("click", () => {
+  const txt = "അയൽപക്കം റസിഡൻസ് അസോസിയേഷൻ ആനുവൽ ഡേ പ്രോഗ്രാം — പേര് തിരഞ്ഞെടുപ്പ് ഫലം\n" + lastRows.map((x,k) => `${k+1}. ${x.n} — ${x.c}`).join("\n");
+  try { navigator.clipboard.writeText(txt).then(() => flash("കോപ്പി ചെയ്തു ✓"), () => flash("കോപ്പി ചെയ്യാൻ കഴിഞ്ഞില്ല")); } catch(e) { flash("കോപ്പി ചെയ്യാൻ കഴിഞ്ഞില്ല"); }
+});
+$("#adReset").addEventListener("click", () => { store.del("nv-demo-votes"); store.del("nv-voted"); flash("പ്രിവ്യൂ വോട്ടുകൾ മായ്ച്ചു. പേജ് വീണ്ടും തുറക്കൂ."); refresh(); });
+addEventListener("keydown", e => { if (e.key === "Escape") { $("#confirm").hidden = true; $("#login").hidden = true; } });
+}
+</script>
+</body>
+</html>
